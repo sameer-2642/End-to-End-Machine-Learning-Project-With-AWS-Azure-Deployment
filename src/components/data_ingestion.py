@@ -1,3 +1,4 @@
+from src.components.model_trainer import ModelTrainer
 import os
 import sys
 from pathlib import Path
@@ -86,4 +87,7 @@ if __name__ == "__main__":
     train_data,test_data=obj.initiate_data_ingestion()
 
     data_transformation=dataTransformation()
-    data_transformation.initiate_data_transform(train_data,test_data)
+    train_array,test_array,_=data_transformation.initiate_data_transform(train_data,test_data)
+
+    model_trainer=ModelTrainer()
+    print(model_trainer.initiate_model_trainer(train_array,test_array))
