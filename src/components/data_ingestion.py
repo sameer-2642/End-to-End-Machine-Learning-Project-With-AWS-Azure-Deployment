@@ -7,6 +7,11 @@ import types
 project_root = Path(__file__).resolve().parents[2]
 src_dir = project_root / 'src'
 
+# Ensure the project root is on sys.path so local 'src' takes priority
+# over any 'src' package installed in site-packages.
+if str(project_root) not in sys.path:
+    sys.path.insert(0, str(project_root))
+
 # Create a synthetic 'src' package so internal imports work when running the module directly.
 src_package = types.ModuleType('src')
 src_package.__path__ = [str(src_dir)]
@@ -25,6 +30,10 @@ exception_module = load_module_from_file('src.exception', src_dir / 'exception.p
 
 CustomException = exception_module.CustomException
 logging = logger_module.logging
+
+# Import AFTER path setup so the local project's src is resolved, not anaconda's.
+from src.components.data_transformation import dataTransformation
+from src.components.data_transformation import dataTransformationConfig
 
 import pandas as pd
 from sklearn.model_selection import train_test_split
@@ -74,4 +83,7 @@ class DataIngestion:
 
 if __name__ == "__main__":
     obj = DataIngestion()
-    obj.initiate_data_ingestion()
+    train_data,test_data=obj.initiate_data_ingestion()
+
+    data_transformation=dataTransformation()
+    data_transformation.initiate_data_transform(train_data,test_data)
